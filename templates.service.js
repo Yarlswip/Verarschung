@@ -14,7 +14,7 @@ this.header = `
 
     <div class="image-container">
         <a href="https://github.com/Yarlswip">
-            <img src="/media/github.png" alt="Mein Github" height="120px">
+            <img src="/media/github.png" alt="Mein GitHub" height="120px">
         </a>
     </div>
 
@@ -140,7 +140,7 @@ this.projects = `
 					<a href="madreact.html">
 						<img src="/media/kompass.jpg" alt="MadReaktionstest">
 						<div class="overlay">
-							<h3>Reaktionstest der jeden Beleidigt!</h3>
+							<h3>Reaktionstest, der jeden beleidigt!</h3>
 							<p>28.03.2026</p>
 						</div>
 					</a>
