@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Konverter</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+	<link rel="stylesheet" href="/static/style.css">
+	<link rel="icon" href="/media/headlogo.png">
+</head>
+<body>
+<main>
+    <?= service_require('templates').header ?>
+    <hr>
+    <h1>PDF-Konverter</h1>
+    <p>PNG oder JPG zu PDF</p>
+</main>
+
+<script>
+  function make(tag, props, parent) {
+    const e = Object.assign(document.createElement(tag), props || {});
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+
+  const card = make('div', { className: '' }, document.body);
+  make('label', {htmlFor: 'file-input' }, card);
+  const fileInput = make('input', { id: 'file-input', type: 'file', accept: 'image/png,image/jpeg' }, card);
+  const button = make('button', { type: 'button', textContent: 'Als PDF speichern' }, card);
+  const msg = make('p', { id: 'msg' }, card);
+  msg.setAttribute('role', 'status');
+
+  function say(text, isError = false) {
+    msg.textContent = text;
+    msg.setAttribute('aria-live', isError ? 'assertive' : 'polite');
+  }
+ 
+  function imageToPdf(file) {
+    if (!['image/png', 'image/jpeg'].includes(file.type)) {
+      return Promise.reject(new Error('Eine PNG- oder JPG-Bilddatei auswählen.'));
+    }
+
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('Datei konnte nicht gelesen werden.'));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('Bild konnte nicht geladen werden.'));
+        img.onload = () => {
+          const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' });
+          const m = 10;
+          const maxW = pdf.internal.pageSize.getWidth() - m * 2;
+          const maxH = pdf.internal.pageSize.getHeight() - m * 2;
+          const scale = Math.min(maxW / img.width, maxH / img.height);
+          pdf.addImage(reader.result, file.type === 'image/png' ? 'PNG' : 'JPEG',
+                       m, m, img.width * scale, img.height * scale);
+          resolve(pdf);
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+ 
+  button.addEventListener('click', async () => {
+    try {
+      if (!window.jspdf) throw new Error('jsPDF konnte nicht geladen werden. Internetverbindung?');
+      const file = fileInput.files[0];
+      if (!file) throw new Error('Bitte zuerst eine Bilddatei auswählen.');
+      const pdf = await imageToPdf(file);
+      pdf.save('konvertiert.pdf');
+      say('Fertig');
+    } catch (e) {
+      say(e instanceof Error ? e.message : 'Beim Erstellen der PDF ist ein Fehler aufgetreten.', true);
+    }
+  });
+</script>
+<footer>
+    <p>Alles läuft im Browser, nichts wird hochgeladen.</p>
+    <hr>
+    <p>© 2026 YarlsWip</p>
+    <hr>
+</footer>
+</body>
+</html>
