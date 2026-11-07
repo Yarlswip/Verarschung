@@ -29,31 +29,7 @@ this.header = `
 			<li><button id="colorButton">Dark/Light Mode</button></li>
 		</ul>
 	</div>
-
-	<script>
-		const colorButton = document.getElementById('colorButton');
-		const header = document.querySelector('header');
-
-		const bgColors = ["#191919", "#B8840A"];
-		const headerColors = ["#ff2626", "#04466F"];
-
-		let themeIndex = Number(localStorage.getItem("themeIndex")) || 0;
-
-		function applyTheme(index) {
-			document.body.style.backgroundColor = bgColors[index];
-			if (header) {
-				header.style.backgroundColor = headerColors[index];
-			}
-		}
-
-		applyTheme(themeIndex);
-
-		colorButton.addEventListener('click', () => {
-			themeIndex = (themeIndex + 1) % bgColors.length;
-			localStorage.setItem("themeIndex", themeIndex);
-			applyTheme(themeIndex);
-		});
-	</script>
+	<script src="/static/settings.js" defer></script>
 </header>`;
 
 this.article = `
